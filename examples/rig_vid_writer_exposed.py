@@ -18,12 +18,6 @@ OUTPUT_ARGUMENTS = (
 )
 INPUT_ARGUMENTS = "-colorspace bt709 -color_primaries bt709 -color_range full -color_trc linear"
 
-# # Optional: fragmented MP4, so a file that is not closed cleanly stays playable.
-# # Off by default. Check that your downstream tools read it before turning it on.
-# FRAGMENTED_MP4 = False
-# if FRAGMENTED_MP4:
-#     OUTPUT_ARGUMENTS += " -movflags +frag_keyframe+empty_moov+default_base_moof"
-
 
 def make_video_writer() -> abs_rig.cameras.VideoWriterFfmpeg:
     # A new instance per camera, so the two cameras never share one object.
@@ -41,7 +35,7 @@ rig_settings = rig.AindBehaviorPirouetteRig(
         frame_rate=FRAME_RATE,
         cameras={
             "TopCamera": abs_rig.cameras.SpinnakerCamera(
-                serial_number="25502910",
+                serial_number="26034882",
                 binning=1,
                 exposure=5000,
                 gain=10,
@@ -49,7 +43,7 @@ rig_settings = rig.AindBehaviorPirouetteRig(
                 video_writer=make_video_writer(),
             ),
             "PortCamera": abs_rig.cameras.SpinnakerCamera(
-                serial_number="26034883",
+                serial_number="25502892",
                 binning=1,
                 exposure=5000,
                 gain=10,
@@ -61,7 +55,7 @@ rig_settings = rig.AindBehaviorPirouetteRig(
     harp_output_expander=abs_rig.harp.HarpOutputExpander(port_name="COM6"),
     harp_white_rabbit=abs_rig.harp.HarpWhiteRabbit(port_name="COM5"),
     onix_commutator=rig.OnixCommutator(
-        port_name="COM4", additional_settings=rig.CommutatorSettings(magnetometer_turn_difference_threshold=1.5)
+        port_name="COM3", additional_settings=rig.CommutatorSettings(magnetometer_turn_difference_threshold=1.5)
     ),
     robocopy_controller=rig.RobocopyController(remote_path=r"\\allen\aind\stage\chronic\data"),
 )
