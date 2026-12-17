@@ -1,9 +1,10 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<WorkflowBuilder Version="2.9.0"
+<WorkflowBuilder Version="2.9.1"
                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                  xmlns:p1="clr-namespace:OpenEphys.Sockets.Bonsai;assembly=OpenEphys.Sockets.Bonsai"
                  xmlns:onix1="clr-namespace:OpenEphys.Onix1;assembly=OpenEphys.Onix1"
                  xmlns:rx="clr-namespace:Bonsai.Reactive;assembly=Bonsai.Core"
+                 xmlns:scr="clr-namespace:Bonsai.Scripting.Expressions;assembly=Bonsai.Scripting.Expressions"
                  xmlns="https://bonsai-rx.org/2018/workflow">
   <Workflow>
     <Nodes>
@@ -18,13 +19,14 @@
         <Combinator xsi:type="onix1:CreateContext">
           <onix1:Driver>riffa</onix1:Driver>
           <onix1:Index>0</onix1:Index>
+          <onix1:ValidationLevel>Normal</onix1:ValidationLevel>
         </Combinator>
       </Expression>
       <Expression xsi:type="Combinator">
         <Combinator xsi:type="onix1:ConfigureBreakoutBoard">
           <onix1:Name>BreakoutBoard</onix1:Name>
           <onix1:Heartbeat>
-            <onix1:DeviceName>BreakoutBoard/Heartbeat</onix1:DeviceName>
+            <onix1:DeviceName>BreakoutBoard/PersistentHeartbeat</onix1:DeviceName>
             <onix1:DeviceAddress>0</onix1:DeviceAddress>
             <onix1:BeatsPerSecond>1000</onix1:BeatsPerSecond>
           </onix1:Heartbeat>
@@ -92,21 +94,23 @@
           <onix1:NeuropixelsV2A>
             <onix1:DeviceName>HeadstageNeuropixelsV2e/NeuropixelsV2A</onix1:DeviceName>
             <onix1:DeviceAddress>256</onix1:DeviceAddress>
-            <onix1:Enable>true</onix1:Enable>
+            <onix1:Enable>false</onix1:Enable>
             <onix1:ProbeConfiguration>
               <onix1:InvertPolarity>true</onix1:InvertPolarity>
-              <onix1:GainCalibrationFileName>D:\NP Calibrations\23176523171\23176523171_gainCalValues.csv</onix1:GainCalibrationFileName>
+              <onix1:GainCalibrationFileName>D:\NP Calibrations\23107811423\23107811423_gainCalValues.csv</onix1:GainCalibrationFileName>
               <onix1:Reference>External</onix1:Reference>
-              <onix1:ProbeInterfaceFileName>D:\NP Calibrations\23176523171\pi_configuration.json</onix1:ProbeInterfaceFileName>
+              <onix1:TipReferenceShanks />
+              <onix1:ProbeInterfaceFileName>D:\NP Calibrations\23107811423\23107811423_NeuropixelsV2A.json</onix1:ProbeInterfaceFileName>
             </onix1:ProbeConfiguration>
           </onix1:NeuropixelsV2A>
           <onix1:NeuropixelsV2B>
             <onix1:DeviceName>HeadstageNeuropixelsV2e/NeuropixelsV2B</onix1:DeviceName>
             <onix1:DeviceAddress>257</onix1:DeviceAddress>
-            <onix1:Enable>true</onix1:Enable>
+            <onix1:Enable>false</onix1:Enable>
             <onix1:ProbeConfiguration>
               <onix1:InvertPolarity>true</onix1:InvertPolarity>
               <onix1:Reference>External</onix1:Reference>
+              <onix1:TipReferenceShanks />
             </onix1:ProbeConfiguration>
           </onix1:NeuropixelsV2B>
           <onix1:Bno055>
@@ -132,7 +136,6 @@
         <Combinator xsi:type="onix1:NeuropixelsV2eData">
           <onix1:DeviceName>HeadstageNeuropixelsV2e/NeuropixelsV2A</onix1:DeviceName>
           <onix1:BufferSize>30</onix1:BufferSize>
-          <onix1:OrderByDepth>false</onix1:OrderByDepth>
         </Combinator>
       </Expression>
       <Expression xsi:type="rx:PublishSubject">
@@ -216,6 +219,92 @@
       <Expression xsi:type="rx:PublishSubject">
         <Name>OnixPortData</Name>
       </Expression>
+      <Expression xsi:type="Combinator">
+        <Combinator xsi:type="onix1:DigitalInput">
+          <onix1:DeviceName>BreakoutBoard/DigitalIO</onix1:DeviceName>
+        </Combinator>
+      </Expression>
+      <Expression xsi:type="scr:ExpressionTransform">
+        <scr:Name>PokePin</scr:Name>
+        <scr:Expression>new(Clock, (Convert.ToInt32(DigitalInputs) &amp; 8) / 8 as Edge)</scr:Expression>
+      </Expression>
+      <Expression xsi:type="Combinator">
+        <Combinator xsi:type="rx:Skip">
+          <rx:Count>1</rx:Count>
+        </Combinator>
+      </Expression>
+      <Expression xsi:type="Combinator">
+        <Combinator xsi:type="rx:Zip" />
+      </Expression>
+      <Expression xsi:type="rx:Condition">
+        <Name>AnyEdge</Name>
+        <Workflow>
+          <Nodes>
+            <Expression xsi:type="WorkflowInput">
+              <Name>Source1</Name>
+            </Expression>
+            <Expression xsi:type="MemberSelector">
+              <Selector>Item1.Edge,Item2.Edge</Selector>
+            </Expression>
+            <Expression xsi:type="NotEqual" />
+            <Expression xsi:type="WorkflowOutput" />
+          </Nodes>
+          <Edges>
+            <Edge From="0" To="1" Label="Source1" />
+            <Edge From="1" To="2" Label="Source1" />
+            <Edge From="2" To="3" Label="Source1" />
+          </Edges>
+        </Workflow>
+      </Expression>
+      <Expression xsi:type="MemberSelector">
+        <Selector>Item1</Selector>
+      </Expression>
+      <Expression xsi:type="rx:PublishSubject">
+        <Name>Poke</Name>
+      </Expression>
+      <Expression xsi:type="Combinator">
+        <Combinator xsi:type="onix1:DigitalInput">
+          <onix1:DeviceName>BreakoutBoard/DigitalIO</onix1:DeviceName>
+        </Combinator>
+      </Expression>
+      <Expression xsi:type="scr:ExpressionTransform">
+        <scr:Name>CameraPin</scr:Name>
+        <scr:Expression>new(Clock, (Convert.ToInt32(DigitalInputs) &amp; 2) / 2 as Camera)</scr:Expression>
+      </Expression>
+      <Expression xsi:type="Combinator">
+        <Combinator xsi:type="rx:Skip">
+          <rx:Count>1</rx:Count>
+        </Combinator>
+      </Expression>
+      <Expression xsi:type="Combinator">
+        <Combinator xsi:type="rx:Zip" />
+      </Expression>
+      <Expression xsi:type="rx:Condition">
+        <Name>CameraRisingEdge</Name>
+        <Workflow>
+          <Nodes>
+            <Expression xsi:type="WorkflowInput">
+              <Name>Source1</Name>
+            </Expression>
+            <Expression xsi:type="MemberSelector">
+              <Selector>Item1.Camera,Item2.Camera</Selector>
+            </Expression>
+            <Expression xsi:type="GreaterThan" />
+            <Expression xsi:type="WorkflowOutput" />
+          </Nodes>
+          <Edges>
+            <Edge From="0" To="1" Label="Source1" />
+            <Edge From="1" To="2" Label="Source1" />
+            <Edge From="2" To="3" Label="Source1" />
+          </Edges>
+        </Workflow>
+      </Expression>
+      <Expression xsi:type="MemberSelector">
+        <Selector>Item1.Clock</Selector>
+      </Expression>
+      <Expression xsi:type="rx:PublishSubject">
+        <Name>CameraTrigger</Name>
+      </Expression>
     </Nodes>
     <Edges>
       <Edge From="1" To="2" Label="Source1" />
@@ -239,6 +328,20 @@
       <Edge From="23" To="24" Label="Source1" />
       <Edge From="25" To="26" Label="Source1" />
       <Edge From="26" To="27" Label="Source1" />
+      <Edge From="28" To="29" Label="Source1" />
+      <Edge From="29" To="30" Label="Source1" />
+      <Edge From="29" To="31" Label="Source2" />
+      <Edge From="30" To="31" Label="Source1" />
+      <Edge From="31" To="32" Label="Source1" />
+      <Edge From="32" To="33" Label="Source1" />
+      <Edge From="33" To="34" Label="Source1" />
+      <Edge From="35" To="36" Label="Source1" />
+      <Edge From="36" To="37" Label="Source1" />
+      <Edge From="36" To="38" Label="Source2" />
+      <Edge From="37" To="38" Label="Source1" />
+      <Edge From="38" To="39" Label="Source1" />
+      <Edge From="39" To="40" Label="Source1" />
+      <Edge From="40" To="41" Label="Source1" />
     </Edges>
   </Workflow>
 </WorkflowBuilder>
