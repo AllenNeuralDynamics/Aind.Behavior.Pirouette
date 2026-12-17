@@ -1,10 +1,10 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<WorkflowBuilder Version="2.9.0"
+<WorkflowBuilder Version="2.9.1"
                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                  xmlns:rx="clr-namespace:Bonsai.Reactive;assembly=Bonsai.Core"
                  xmlns:p1="clr-namespace:AindBehaviorPirouetteDataSchema;assembly=Extensions"
                  xmlns:aeon="clr-namespace:Aeon.Acquisition;assembly=Aeon.Acquisition"
-                 xmlns:p2="clr-namespace:AllenNeuralDynamics.Core;assembly=AllenNeuralDynamics.Core"
+                 xmlns:p2="clr-namespace:AllenNeuralDynamics.Video;assembly=AllenNeuralDynamics.Video"
                  xmlns:scr="clr-namespace:Bonsai.Scripting.Expressions;assembly=Bonsai.Scripting.Expressions"
                  xmlns:io="clr-namespace:Bonsai.IO;assembly=Bonsai.System"
                  xmlns:cv="clr-namespace:Bonsai.Vision;assembly=Bonsai.Vision"
@@ -217,18 +217,6 @@
                             <Property Name="Name" />
                           </PropertyMappings>
                         </Expression>
-                        <Expression xsi:type="Disable">
-                          <Builder xsi:type="SubscribeSubject">
-                            <Name>Logger</Name>
-                          </Builder>
-                        </Expression>
-                        <Expression xsi:type="Disable">
-                          <Builder xsi:type="PropertyMapping">
-                            <PropertyMappings>
-                              <Property Name="Extension" Selector="ContainerExtension" />
-                            </PropertyMappings>
-                          </Builder>
-                        </Expression>
                         <Expression xsi:type="GroupWorkflow">
                           <Name>FormatFileName</Name>
                           <Description>Generates a log filename based on the input timestamp.</Description>
@@ -309,12 +297,11 @@
                         </Expression>
                         <Expression xsi:type="Combinator">
                           <Combinator xsi:type="p2:FfmpegVideoWriter">
-                            <p2:FileName>D:\Data\test\2026-11-12T20-09-02\2026-11-18T23-23-53\behavior-videos\TopCamera_2026-11-18T23-00-00\video.mkv</p2:FileName>
                             <p2:Overwrite>false</p2:Overwrite>
                             <p2:FrameRate>60</p2:FrameRate>
-                            <p2:Verbosity>Warning</p2:Verbosity>
-                            <p2:OutputArguments>-vf "scale=out_color_matrix=bt709:out_range=full,format=bgr24,scale=out_range=full" -c:v h264_nvenc -pix_fmt yuv420p -color_range full -colorspace bt709 -color_trc linear -tune hq -preset p4 -rc vbr -cq 12 -b:v 0M -metadata author="Allen Institute for Neural Dynamics" -maxrate 700M -bufsize 350M -movflags +frag_keyframe+empty_moov+default_base_moof</p2:OutputArguments>
-                            <p2:InputArguments>-colorspace bt709 -color_primaries bt709 -color_range full -color_trc linear</p2:InputArguments>
+                            <p2:Verbosity>Quiet</p2:Verbosity>
+                            <p2:OutputArguments>-vf "scale=out_color_matrix=bt709:out_range=full" -c:v h264_nvenc -pix_fmt nv12 -color_range full -colorspace bt709 -color_trc linear -tune hq -preset p4 -rc vbr -cq 12 -b:v 0M -maxrate 700M -bufsize 350M</p2:OutputArguments>
+                            <p2:InputArguments>-colorspace rgb -color_primaries bt709 -color_trc linear</p2:InputArguments>
                           </Combinator>
                         </Expression>
                         <Expression xsi:type="scr:ExpressionTransform">
@@ -428,26 +415,24 @@
                         <Edge From="9" To="10" Label="Source1" />
                         <Edge From="11" To="12" Label="Source1" />
                         <Edge From="12" To="13" Label="Source1" />
-                        <Edge From="12" To="26" Label="Source1" />
-                        <Edge From="13" To="25" Label="Source1" />
+                        <Edge From="12" To="24" Label="Source1" />
+                        <Edge From="13" To="23" Label="Source1" />
                         <Edge From="14" To="15" Label="Source1" />
-                        <Edge From="15" To="25" Label="Source2" />
+                        <Edge From="15" To="23" Label="Source2" />
                         <Edge From="16" To="17" Label="Source1" />
-                        <Edge From="17" To="22" Label="Source1" />
+                        <Edge From="17" To="20" Label="Source1" />
                         <Edge From="18" To="19" Label="Source1" />
-                        <Edge From="19" To="22" Label="Source2" />
+                        <Edge From="19" To="20" Label="Source2" />
                         <Edge From="20" To="21" Label="Source1" />
-                        <Edge From="21" To="22" Label="Source3" />
-                        <Edge From="22" To="23" Label="Source1" />
-                        <Edge From="23" To="25" Label="Source3" />
-                        <Edge From="24" To="25" Label="Source4" />
-                        <Edge From="26" To="33" Label="Source1" />
+                        <Edge From="21" To="23" Label="Source3" />
+                        <Edge From="22" To="23" Label="Source4" />
+                        <Edge From="24" To="31" Label="Source1" />
+                        <Edge From="25" To="26" Label="Source1" />
+                        <Edge From="26" To="29" Label="Source1" />
                         <Edge From="27" To="28" Label="Source1" />
-                        <Edge From="28" To="31" Label="Source1" />
+                        <Edge From="28" To="29" Label="Source2" />
                         <Edge From="29" To="30" Label="Source1" />
                         <Edge From="30" To="31" Label="Source2" />
-                        <Edge From="31" To="32" Label="Source1" />
-                        <Edge From="32" To="33" Label="Source2" />
                       </Edges>
                     </Workflow>
                   </Expression>

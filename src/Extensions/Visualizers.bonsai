@@ -1,20 +1,43 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<WorkflowBuilder Version="2.8.5"
+<WorkflowBuilder Version="2.9.1"
                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                 xmlns:p1="clr-namespace:AllenNeuralDynamics.Core.Design;assembly=AllenNeuralDynamics.Core.Design"
+                 xmlns:p2="clr-namespace:AllenNeuralDynamics.Video.Design;assembly=AllenNeuralDynamics.Video.Design"
                  xmlns:gui="clr-namespace:Bonsai.Gui;assembly=Bonsai.Gui"
                  xmlns="https://bonsai-rx.org/2018/workflow">
   <Workflow>
     <Nodes>
-      <Expression xsi:type="IncludeWorkflow" Path="Extensions\CommutatorControlUI.bonsai" />
-      <Expression xsi:type="VisualizerMapping">
-        <VisualizerType xsi:type="TypeMapping" TypeArguments="gui:TableLayoutPanelVisualizer" />
+      <Expression xsi:type="p1:ImGuiPanelBuilder">
+        <p1:Name>Cameras</p1:Name>
+        <p1:VSync>false</p1:VSync>
+        <p1:Theme>Dark</p1:Theme>
       </Expression>
       <Expression xsi:type="SubscribeSubject">
         <Name>CamerasStream</Name>
       </Expression>
-      <Expression xsi:type="IncludeWorkflow" Path="AllenNeuralDynamics.Core.Design:SpinnakerCameraControllerVisualizer.bonsai" />
+      <Expression xsi:type="Combinator">
+        <Combinator xsi:type="p2:CameraVisualizer">
+          <p2:Camera>TopCamera</p2:Camera>
+          <p2:Visible>true</p2:Visible>
+          <p2:ShowControls>true</p2:ShowControls>
+          <p2:ExpandSettings>false</p2:ExpandSettings>
+          <p2:FlipHorizontal>false</p2:FlipHorizontal>
+          <p2:FlipVertical>false</p2:FlipVertical>
+          <p2:Rotation>None</p2:Rotation>
+          <p2:ShowSaturation>false</p2:ShowSaturation>
+          <p2:LowThreshold>0</p2:LowThreshold>
+          <p2:HighThreshold>255</p2:HighThreshold>
+          <p2:OverlayOpacity>0.8</p2:OverlayOpacity>
+          <p2:ShowHistogram>false</p2:ShowHistogram>
+          <p2:HistogramLogScale>true</p2:HistogramLogScale>
+        </Combinator>
+      </Expression>
+      <Expression xsi:type="IncludeWorkflow" Path="Extensions\CommutatorControlUI.bonsai" />
       <Expression xsi:type="VisualizerMapping">
         <VisualizerType xsi:type="TypeMapping" TypeArguments="gui:TableLayoutPanelVisualizer" />
+      </Expression>
+      <Expression xsi:type="VisualizerMapping">
+        <VisualizerType xsi:type="TypeMapping" TypeArguments="p1:ImGuiPanelVisualizer" />
       </Expression>
       <Expression xsi:type="gui:TableLayoutPanelBuilder">
         <gui:Name>Pirouette</gui:Name>
@@ -36,14 +59,15 @@
       <Expression xsi:type="WorkflowOutput" />
     </Nodes>
     <Edges>
-      <Edge From="0" To="1" Label="Source1" />
-      <Edge From="1" To="5" Label="Source1" />
-      <Edge From="2" To="3" Label="Source1" />
+      <Edge From="0" To="2" Label="Source1" />
+      <Edge From="0" To="5" Label="Source1" />
+      <Edge From="1" To="2" Label="Source2" />
       <Edge From="3" To="4" Label="Source1" />
-      <Edge From="4" To="5" Label="Source2" />
-      <Edge From="5" To="6" Label="Source1" />
+      <Edge From="4" To="6" Label="Source1" />
+      <Edge From="5" To="6" Label="Source2" />
       <Edge From="6" To="7" Label="Source1" />
       <Edge From="7" To="8" Label="Source1" />
+      <Edge From="8" To="9" Label="Source1" />
     </Edges>
   </Workflow>
 </WorkflowBuilder>
